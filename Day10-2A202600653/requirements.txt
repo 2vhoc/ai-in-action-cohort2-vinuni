@@ -1,0 +1,13 @@
+chromadb
+datasets
+great-expectations
+langchain
+langchain-anthropic
+langchain-google-genai
+langchain-ollama
+langchain-openai
+pandas
+python-dotenv
+ragas
+requests
+sentence-transformers

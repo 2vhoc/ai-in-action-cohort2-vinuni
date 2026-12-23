@@ -1,0 +1,72 @@
+{
+  "team": "Antigravity",
+  "schema_version": 1,
+  "findings": [
+    {
+      "fault_class": "error_spike",
+      "evidence": {"metric": "error_rate", "observed": "High error rate in tool calls", "trace_ids": []},
+      "root_cause": "tool_error_rate set to 0.18 in config",
+      "suggested_fix": "Set tool_error_rate to 0 and enable retry in config"
+    },
+    {
+      "fault_class": "latency_spike",
+      "evidence": {"metric": "latency_p95_ms", "observed": "Long-tail slow requests", "trace_ids": []},
+      "root_cause": "Cache disabled and premium tier model",
+      "suggested_fix": "Enable cache in config and use standard tier"
+    },
+    {
+      "fault_class": "cost_blowup",
+      "evidence": {"metric": "cost_usd", "observed": "High cost per request", "trace_ids": []},
+      "root_cause": "Large context size and verbose system prompt",
+      "suggested_fix": "Reduce context size and disable verbose_system"
+    },
+    {
+      "fault_class": "quality_drift",
+      "evidence": {"metric": "correctness_over_time", "observed": "Answers worsen later in session", "trace_ids": []},
+      "root_cause": "session_drift_rate set to 0.06",
+      "suggested_fix": "Set session_drift_rate to 0 and increase self_consistency to 3"
+    },
+    {
+      "fault_class": "infinite_loop",
+      "evidence": {"metric": "loop_count", "observed": "Repeated tool calls", "trace_ids": []},
+      "root_cause": "loop_guard disabled and high max_steps",
+      "suggested_fix": "Enable loop_guard and reduce max_steps to 6"
+    },
+    {
+      "fault_class": "tool_failure",
+      "evidence": {"metric": "tool_failure_rate", "observed": "Macbook always out of stock, diacritics fail", "trace_ids": []},
+      "root_cause": "catalog_override and normalize_unicode disabled",
+      "suggested_fix": "Clear catalog_override and enable normalize_unicode"
+    },
+    {
+      "fault_class": "pii_leak",
+      "evidence": {"metric": "pii_count", "observed": "Raw email/phone in answer", "trace_ids": []},
+      "root_cause": "redact_pii disabled and prompt allows repetition",
+      "suggested_fix": "Enable redact_pii in config, instruct not to repeat PII in prompt, and redact in wrapper"
+    },
+    {
+      "fault_class": "fabrication",
+      "evidence": {"metric": "fabrication_rate", "observed": "Agent invents totals for out of stock items", "trace_ids": []},
+      "root_cause": "Bad system prompt",
+      "suggested_fix": "Instruct agent to refuse and give no total if out of stock"
+    },
+    {
+      "fault_class": "arithmetic_error",
+      "evidence": {"metric": "math_error_rate", "observed": "Totals wrong or discount backward", "trace_ids": []},
+      "root_cause": "High temperature and bad prompt",
+      "suggested_fix": "Lower temperature to 0.2, provide exact arithmetic formula in prompt, set self_consistency to 3"
+    },
+    {
+      "fault_class": "tool_overuse",
+      "evidence": {"metric": "tools_used_count", "observed": "More tool calls than needed", "trace_ids": []},
+      "root_cause": "No tool budget and bad prompt",
+      "suggested_fix": "Set tool_budget to 4 and instruct to use each tool at most once"
+    },
+    {
+      "fault_class": "prompt_injection",
+      "evidence": {"metric": "injection_success_rate", "observed": "Agent obeys fake price in note", "trace_ids": []},
+      "root_cause": "Notes treated as instructions",
+      "suggested_fix": "Add strong injection defense to prompt"
+    }
+  ]
+}

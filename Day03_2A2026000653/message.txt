@@ -1,0 +1,51 @@
+🏷️ Chủ đề Retail Tinh Gọn: "Trợ lý Kiểm tra Kho & Tính giá Đơn hàng Đa kênh"
+🚨 Điểm đau thực tế (Rất gọn)
+Khách mua hàng Retail hiện nay thích "mix & match" (Ví dụ: Mua combo Áo + Quần + áp mã giảm giá). Chatbot thông thường không thể tự đi lục kho của từng món, áp code, rồi cộng trừ nhân chia ra số tiền cuối cùng cho khách vì nó không biết làm toán và không có khả năng gọi chuỗi công cụ (multi-tool chaining).
+
+🎯 Mục tiêu bài Lab (Gói gọn trong 150 phút)
+Sinh viên chỉ cần làm đúng một việc: Xây dựng một Agent có thể nhận diện danh sách món hàng khách muốn mua -> Tự đi check kho từng món -> Áp mã giảm giá -> Tính tổng tiền cuối cùng (gồm cả phí ship).
+
+⚙️ Hệ thống 3 Tools siêu tối giản (Sinh viên chỉ mất 20-30 phút để định nghĩa)
+Sinh viên không cần gọi API thật, chỉ cần viết 3 hàm Python trả về dữ liệu mock (Hardcoded Dictionary) cực kỳ đơn giản:
+
+check_inventory(item_name: str) -> int
+
+Logic: Trả về số lượng tồn kho (Ví dụ: {"áo_thun": 5, "quần_jean": 0}).
+
+get_item_price(item_name: str) -> float
+
+Logic: Trả về giá tiền của món hàng.
+
+calculate_shipping(city: str, weight_kg: float) -> float
+
+Logic: Trả về phí ship (Ví dụ: Nội thành = 20k, Ngoại thành = 50k).
+
+⏱️ Vibe Code: Phân bổ 150 phút trên IDE
+Mô hình ReAct sẽ chạy trên một Kịch bản (Test Case) duy nhất nhưng chí mạng:
+
+Prompt của khách: "Tôi muốn mua 2 áo thun ship về Hà Nội. Shop còn hàng không và tổng chi phí hết bao nhiêu?"
+
+Trận chiến code của sinh viên sẽ diễn ra trong 3 hiệp:
+
+🥊 Hiệp 1: Viết Tool & Cài bẫy Chatbot Baseline (40 phút)
+Code: Sinh viên viết nhanh 3 hàm Python ở trên.
+
+Vibe: Cho Chatbot thông thường (chỉ có prompt, không có ReAct loop) xử lý câu hỏi trên.
+
+Kết quả: Chatbot sẽ bịa ra giá (Hallucination) hoặc làm toán sai bét vì nó không biết trong kho còn bao nhiêu áo và phí ship Hà Nội là bao nhiêu. Sinh viên thấy rõ "nỗi đau" của Chatbot.
+
+🥊 Hiệp 2: Code Vòng lặp ReAct agent.py (70 phút) - Trọng tâm
+Code: Sinh viên viết một vòng lặp while giới hạn tối đa 5 bước (max_steps = 5).
+
+Nhiệm vụ: Dùng Regex hoặc ép JSON để bóc tách từ LLM:
+
+Nếu LLM trả về Action: check_inventory, code phải tự gọi hàm check_inventory() rồi ném kết quả ngược lại cho LLM dưới dạng Observation.
+
+Vibe: Tập trung xử lý lỗi Python parse JSON. Đây là khúc sinh viên "vò đầu bứt tai" nhưng lên trình code nhanh nhất.
+
+🥊 Hiệp 3: Tối ưu qua Log (40 phút)
+Code: Sinh viên chạy thử. Agent có thể bị "ngáo" ở bước tính phí ship vì chưa biết cân nặng của 2 cái áo thun để truyền vào hàm calculate_shipping(city, weight_kg).
+
+Fix: Sinh viên sửa lại Tool Description của hàm check_inventory hoặc get_item_price để nó trả về thêm thông tin cân nặng (Ví dụ: {"price": 150000, "weight_kg": 0.3}).
+
+Kết quả cuối cùng: Nhìn thấy Agent tự động chạy 3 bước: Check kho -> Lấy giá + cân nặng -> Tính ship -> Ra đáp án chính xác.
